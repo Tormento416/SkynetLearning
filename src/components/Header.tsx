@@ -1,29 +1,35 @@
 import React from 'react';
 import type { PlayerState } from '../types/game';
+import type { UserSession } from '../services/supabase';
 import { soundFx } from '../audio/soundEffects';
-import { Cpu, Zap, Volume2, VolumeX, BookOpen, FlaskConical, Shield, Award, Map, RefreshCw, Compass } from 'lucide-react';
+import { Cpu, Zap, Volume2, VolumeX, BookOpen, FlaskConical, Shield, Award, Map, RefreshCw, Compass, Lock, LogOut } from 'lucide-react';
 
 interface HeaderProps {
   playerState: PlayerState;
+  userSession: UserSession | null;
   onToggleSound: () => void;
   onOpenCodex: () => void;
   onOpenSandbox: () => void;
   onOpenUpgrades: () => void;
   onOpenWorld: () => void;
   onOpenMap: () => void;
+  onSignOut: () => void;
   onResetProgress: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   playerState,
+  userSession,
   onToggleSound,
   onOpenCodex,
   onOpenSandbox,
   onOpenUpgrades,
   onOpenWorld,
   onOpenMap,
+  onSignOut,
   onResetProgress
 }) => {
+
   return (
     <header style={{
       width: '100%',
@@ -214,6 +220,48 @@ export const Header: React.FC<HeaderProps> = ({
           {playerState.soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
         </button>
 
+        {userSession ? (
+          <button
+            onClick={onSignOut}
+            title={`Logged in as ${userSession.email}. Click to Sign Out.`}
+            style={{
+              background: '#00ff6615',
+              color: '#00ff66',
+              border: '1px solid #00ff6655',
+              padding: '0.5rem 0.8rem',
+              borderRadius: '6px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.4rem',
+              fontFamily: 'monospace',
+              fontSize: '0.8rem',
+              cursor: 'pointer'
+            }}
+          >
+            <Lock size={14} /> Cloud Sync <LogOut size={14} />
+          </button>
+        ) : (
+          <button
+            onClick={onSignOut}
+            title="Guest Mode active. Click to Login."
+            style={{
+              background: '#0f172a',
+              color: '#94a3b8',
+              border: '1px solid #1e293b',
+              padding: '0.5rem 0.8rem',
+              borderRadius: '6px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.4rem',
+              fontFamily: 'monospace',
+              fontSize: '0.8rem',
+              cursor: 'pointer'
+            }}
+          >
+            Guest <LogOut size={14} />
+          </button>
+        )}
+
         <button
           onClick={onResetProgress}
           title="Reset Campaign"
@@ -228,6 +276,7 @@ export const Header: React.FC<HeaderProps> = ({
         >
           <RefreshCw size={16} />
         </button>
+
       </div>
     </header>
   );

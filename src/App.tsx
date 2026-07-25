@@ -5,10 +5,13 @@ import { Header } from './components/Header';
 import { LevelSelector } from './components/LevelSelector';
 import { BattleEngine } from './components/battle/BattleEngine';
 import { WorldCanvas } from './components/world/WorldCanvas';
+import { LandingPage } from './components/LandingPage';
 import { DialogueModal } from './components/DialogueModal';
 import { CodexModal } from './components/CodexModal';
 import { SandboxModal } from './components/SandboxModal';
 import { CharacterSheet } from './components/CharacterSheet';
+import { saveProgressToSupabase, type UserSession } from './services/supabase';
+
 
 const INITIAL_PLAYER_STATE: PlayerState = {
   currentLevel: 1,
@@ -39,7 +42,8 @@ export const App: React.FC = () => {
     return INITIAL_PLAYER_STATE;
   });
 
-  const [viewMode, setViewMode] = useState<'world' | 'map' | 'battle'>('world');
+  const [userSession, setUserSession] = useState<UserSession | null>(null);
+  const [viewMode, setViewMode] = useState<'landing' | 'world' | 'map' | 'battle'>('landing');
   const [activeActId, setActiveActId] = useState<ActId>(1);
   const [selectedLevelId, setSelectedLevelId] = useState<number>(1);
   const [showDialogueBefore, setShowDialogueBefore] = useState<boolean>(false);
@@ -52,10 +56,28 @@ export const App: React.FC = () => {
   const [showSandbox, setShowSandbox] = useState<boolean>(false);
   const [showUpgrades, setShowUpgrades] = useState<boolean>(false);
 
-  // Auto-save player state on change
+  // Auto-save player state on change & sync to Supabase if logged in
   useEffect(() => {
     localStorage.setItem('SYNAPSE_128BIT_SAVE', JSON.stringify(playerState));
-  }, [playerState]);
+    if (userSession) {
+      saveProgressToSupabase({
+        ...userSession,
+        playerState
+      });
+    }
+  }, [playerState, userSession]);
+
+  const handleStartGame = (session: UserSession | null, state: PlayerState) => {
+    setUserSession(session);
+    setPlayerState(state);
+    setViewMode('world');
+  };
+
+  const handleSignOut = () => {
+    setUserSession(null);
+    setViewMode('landing');
+  };
+
 
   const activeLevelData = LEVELS_DATA.find(l => l.id === selectedLevelId) || LEVELS_DATA[0];
 
@@ -147,17 +169,29 @@ export const App: React.FC = () => {
     setShowCodex(true);
   };
 
+  if (viewMode === 'landing') {
+    return (
+      <LandingPage
+        initialState={playerState}
+        onStartGame={handleStartGame}
+        soundEnabled={playerState.soundEnabled}
+      />
+    );
+  }
+
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg-dark)' }}>
       {/* Header Bar */}
       <Header
         playerState={playerState}
+        userSession={userSession}
         onToggleSound={() => setPlayerState(prev => ({ ...prev, soundEnabled: !prev.soundEnabled }))}
         onOpenCodex={() => handleOpenCodexTopic()}
         onOpenSandbox={() => setShowSandbox(true)}
         onOpenUpgrades={() => setShowUpgrades(true)}
         onOpenWorld={() => setViewMode('world')}
         onOpenMap={() => setViewMode('map')}
+        onSignOut={handleSignOut}
         onResetProgress={handleResetProgress}
       />
 
@@ -185,6 +219,7 @@ export const App: React.FC = () => {
           />
         )}
       </main>
+
 
 
       {/* Narrative Dialogues */}
