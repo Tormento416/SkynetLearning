@@ -3,7 +3,7 @@ import type { PlayerState } from '../types/game';
 
 const SUPABASE_URL = 'https://mrbathyttaxlyzzfaber.supabase.co';
 // Default public anon key for Supabase REST requests
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1yYmF0aHl0dGF4bHl6emZhYmVyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MDAwMDAwMDAsImV4cCI6MjAyMDAwMDAwMH0.placeholder';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1yYmF0aHl0dGF4bHl6emZhYmVyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ5MzM5MDQsImV4cCI6MjEwMDUwOTkwNH0.mJeyaTmT-aQd-ln3YTUq1uegKdiT_7JwOh1IoZ_EjWA';
 
 export interface UserSession {
   email: string;
